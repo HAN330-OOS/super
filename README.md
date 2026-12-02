@@ -8,7 +8,7 @@
 - [训练和独立测试](#训练和独立测试)
 - [GHI 复算与校验](#ghi-复算与校验)
 - [论文绘图](#论文绘图)
-- [地基验证](#地基验证)
+- [CAMS 格网验证](#cams-格网验证)
 
 ## 正式结果
 
@@ -33,7 +33,7 @@
 | [splits/](splits/) | 训练、验证和测试的固定样本索引 |
 | [evaluation/](evaluation/) | DRCT、Bicubic、EDSR 和 SwinIR 的 GHI 评价与指标汇总 |
 | [figures/](figures/) | 论文图 1–3 的定稿绘图脚本 |
-| [FY4A-FY3C-Ground-Validation/](FY4A-FY3C-Ground-Validation/) | 已配对卫星样本与 CMA 分钟 GHI 的地基验证 |
+| [evaluation/cams/](evaluation/cams/) | 以 CAMS 太阳辐射格网为参考的全测试集 GHI 对比和散点图 |
 | [environment.yml](environment.yml) | FY 和 MERRA-2 预处理所用的 Python 环境 |
 
 ## 数据来源与预处理
@@ -117,9 +117,9 @@ python test_DRCT.py --opt exp/train_x4.json \
 
 [figures/](figures/) 收录架构图排版、横向 Viridis 密度散点图和共用分位数色标的 CSI 对比图。各图所需的模板和正式实验输入，以及可直接运行的命令见 [绘图说明](figures/README.md)。
 
-## 地基验证
+## CAMS 格网验证
 
-地基验证沿用正式测试集的卫星配对。先按站点经纬度查找测试图块，再按已有的 FY-4A 扫描窗口取 CMA 分钟 GHI。四种卫星产品在共同配对上使用同一份地基参考。站点和分钟数据模板、匹配参数以及运行步骤见 [地基验证说明](FY4A-FY3C-Ground-Validation/README.md)。
+CAMS 验证沿用正式测试集的 35,476 个卫星图块和 FY-4A 扫描窗口。将 CAMS v4.6 rev2 全天空 GHI 与 FY-4A、FY-3C、Bicubic、DRCT 在共同有效样本上对比。评价分别在 FY-3C 像元网格和 CAMS 原生 0.1° 网格上进行，输出 R²、RMSE、MAE、MBE 和沿用图 2 样式的散点图。输入、时间匹配和复现命令见 [CAMS 验证说明](evaluation/cams/README.md)。
 
 ## 许可证
 

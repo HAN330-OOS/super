@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-from step_2_satellite import PatchReader, load_config, require, sha256, signature
+from satellite_inputs import PatchReader, load_config, require, sha256, signature
 
 
 def export(config, directory):

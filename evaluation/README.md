@@ -10,6 +10,8 @@ export_test_predictions.py 保留正式评价计算逻辑，仓库副本调整�
 
 verify_test_export.py --run-dir <运行目录> 用于核对已导出的结果。GHI 计算使用 FY-3C 参考和共同有效像元，CSI 预测直接乘以晴空 GHI，保留原始预测尺度。
 
+[CAMS 格网验证](cams/README.md) 使用同一套测试图块和归档预测，另以 CAMS 全天空 GHI 为参考计算格网一致性指标。
+
 ## EDSR 和 SwinIR 的 GHI 复算
 
 两个脚本读取对应云端备份的 `Extracted` 目录和已保存的正式 CSI 预测。运行前准备与原实验对齐的晴空 GHI、原始卫星样本和正式 DRCT 导出归档。原归档的运行配置记录了清洗行号映射和原评价代码的位置。运行时这些路径须能访问。

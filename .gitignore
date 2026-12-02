@@ -28,6 +28,8 @@ DRCT/pretrained_models/
 /MERRA2/*.exe
 
 # Local analysis, validation and Python environments
+/evaluation/cams/config.json
+/evaluation/cams/output/
 /FY4A-FY3C-Ground-Validation/config.json
 /FY4A-FY3C-Ground-Validation/input/
 /FY4A-FY3C-Ground-Validation/output/

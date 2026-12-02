@@ -24,24 +24,6 @@
     "lr_anchor_offset": 0
   },
   "fy4_scan_window_minutes": 15,
-  "ground_contract": {
-    "stations_columns": [
-      "station_id",
-      "longitude",
-      "latitude"
-    ],
-    "observations_columns": [
-      "station_id",
-      "time_utc",
-      "ghi_w_m2",
-      "qc_flag",
-      "time_support",
-      "interval_start_utc",
-      "interval_end_utc"
-    ],
-    "minimum_valid_minutes": 8,
-    "reference_time_window": "existing_fy4_scan_window_for_all_four_products"
-  },
   "bicubic_prediction": "/path/to/formal_run/bicubic_prediction_csi.npy",
   "bicubic_manifest": "/path/to/formal_run/bicubic_prediction_manifest.json"
 }

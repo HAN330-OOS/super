@@ -1,4 +1,4 @@
-"""Query existing satellite pairs and evaluate them against CMA ground GHI."""
+"""Build and inspect the aligned test index for the CAMS comparison."""
 from __future__ import annotations
 
 import argparse
@@ -14,9 +14,9 @@ import time
 import zipfile
 
 import numpy as np
-from step_2_satellite import (FIELDS, BEIJING, UTC, PatchReader, SatelliteStore, date_hhmm,
-                       iso, load_config, npz_path, read_csv, require, sha256,
-                       signature, write_json)
+from satellite_inputs import (FIELDS, BEIJING, UTC, PatchReader, SatelliteStore, date_hhmm,
+                              iso, load_config, npz_path, read_csv, require, sha256,
+                              signature, write_json)
 
 
 def validate_order(cfg, run):
@@ -135,7 +135,7 @@ def build(config, force=False):
     if identity_path.is_file() and not force:
         old = json.loads(identity_path.read_text(encoding='utf-8'))
         require(old.get('status') != 'ready', 'An index is already ready; use --force only for an intentional rebuild')
-    write_json(identity_path, {'status': 'building', 'ground_metrics_computed': False})
+    write_json(identity_path, {'status': 'building'})
     run_dir = Path(cfg['formal_run'])
     run = json.loads((run_dir / 'run_config.json').read_text(encoding='utf-8-sig'))
     metrics = json.loads((run_dir / 'metrics.json').read_text(encoding='utf-8-sig'))
@@ -269,10 +269,6 @@ def build(config, force=False):
         require(signature(path) == stat, f'Metadata source changed while indexing: {path}')
     (out / 'test_patch_index.csv.tmp').replace(out / 'test_patch_index.csv')
     db_path.replace(out / 'test_patch_index.sqlite')
-    for name, header in (('stations_template.csv', cfg['ground_contract']['stations_columns']),
-                         ('minute_ghi_template.csv', cfg['ground_contract']['observations_columns'])):
-        with (out / name).open('w', encoding='utf-8-sig', newline='') as f:
-            csv.writer(f).writerow(header)  # Deliberately NO invented observations.
     write_json(out / 'time_label_anomalies.json', dict(invalid_original_center_time=invalid_times,
         valid_center_outside_fy4_window=outside_times, samples_removed_or_repaired=False))
     report = dict(status='ready', prepared_at=iso(datetime.now(UTC)),
@@ -290,8 +286,7 @@ def build(config, force=False):
         grid_and_npz_metadata_verified_all_test_rows=True, full_npz_pixel_finiteness_rescanned=False,
         clear_ghi_provenance=json.loads(Path(cfg['clear_provenance']).read_text(encoding='utf-8-sig')),
         clear_provenance_note='Existing recovered aligned array, NOT independently recomputed native REST2 output',
-        ground_observations_created=0, ground_validation_metrics_computed=False,
-        drct_fy4_deviation_analysis_run=False, elapsed_seconds=time.perf_counter() - started)
+        elapsed_seconds=time.perf_counter() - started)
     write_json(identity_path, report)
     print(json.dumps({k: report[k] for k in ('status', 'formal_split_counts', 'npz_files_verified', 'test_dates',
                     'checkpoint_epoch', 'patch_centre_outside_fy4_window_count', 'elapsed_seconds')}, indent=2), flush=True)
@@ -307,17 +302,9 @@ def main():
     e.add_argument('--row', type=int, required=True); e.add_argument('--col', type=int, required=True)
     l = sub.add_parser('locate'); l.add_argument('--lon', type=float, required=True)
     l.add_argument('--lat', type=float, required=True); l.add_argument('--date')
-    m = sub.add_parser('match'); m.add_argument('--stations', type=Path, required=True)
-    m.add_argument('--ground', type=Path, required=True)
-    m.add_argument('--output-dir', type=Path, required=True)
-    m.add_argument('--qc-ok', action='append', required=True)
     a = p.parse_args()
     if a.command == 'build':
         build(a.config, a.force)
-    elif a.command == 'match':
-        from step_3_ground import match_ground
-        print(json.dumps(match_ground(a.config, a.stations, a.ground, a.output_dir,
-                                     a.qc_ok), indent=2, ensure_ascii=False))
     else:
         with SatelliteStore(a.config) as store:
             if a.command == 'extract':

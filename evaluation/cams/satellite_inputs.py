@@ -1,6 +1,5 @@
 """Read-only satellite extraction for the existing formal test set.
 
-No training, satellite rematching, ground observations, or validation metrics.
 Source CSI is never scaled or clipped. FY-4A is the stored LR GHI; FY-3C is the
 stored HR GHI. Bicubic and DRCT use the existing aligned clear-sky GHI array.
 """
@@ -202,7 +201,7 @@ class SatelliteStore:
         self.cfg = load_config(config)
         self.output = Path(self.cfg['_output'])
         self.identity = json.loads((self.output / 'satellite_identity.json').read_text(encoding='utf-8'))
-        require(self.identity['status'] == 'ready', 'Run step_1_prepare.py build before extraction')
+        require(self.identity['status'] == 'ready', 'Run prepare_test_index.py build before extraction')
         require(sha256(self.cfg['_path']) == self.identity['config_sha256'], 'Config changed; rebuild the index')
         for path, expected in self.identity['small_file_sha256'].items():
             require(sha256(path) == expected, f'Protected identity file changed: {path}')
