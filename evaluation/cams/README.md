@@ -45,3 +45,8 @@ python evaluation/cams/evaluate.py --config evaluation/cams/config.json --batche
 | `figure2_cams.png`、`figure2_cams.pdf` | Bicubic 和 DRCT 相对 CAMS 的散点图 |
 | `figure2_cams_pairs.npz` | 复画散点图用的像元位置、CAMS、Bicubic 和 DRCT GHI |
 | `summary.json` | 匹配图块、有效像元、完整原生格子和散点样本数 |
+
+
+## DRCT 年度线性偏差订正
+
+使用 2018 年的原生 CAMS 格配对拟合订正参数，并在 2019 年的共同样本上评价。参见 [年度订正复现说明](bias_correction/README.md)。
