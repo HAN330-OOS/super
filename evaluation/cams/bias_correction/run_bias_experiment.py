@@ -1,4 +1,4 @@
-"""Fit an affine correction on full 2018 CAMS pairs, then evaluate 2019."""
+"""Calibrate DRCT against CAMS in 2018 and evaluate the fixed correction in 2019."""
 
 import argparse
 import csv
@@ -225,6 +225,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument(
+        "--correction", choices=("affine", "additive"), default="affine",
+        help="Use additive for the manuscript's Figure 3 (default: affine).",
+    )
     parser.add_argument("--font", type=Path)
     parser.add_argument("--original-archive", type=Path)
     args = parser.parse_args()
@@ -237,9 +241,12 @@ def main():
     if sum(manifest["paired_days"].values()) != manifest["native_pairs"]:
         raise ValueError("Recovery manifest counts are inconsistent")
 
-    # No 2019 data are loaded until both coefficients are frozen.
+    # Freeze the calibration using only the 2018 pairs.
     cal, cal_info = load_year(args.input, manifest, 2018)
-    a, b = fit_affine(cal[:, 4], cal[:, 0])
+    if args.correction == "additive":
+        a, b = 1.0, float(np.mean(cal[:, 0] - cal[:, 4], dtype=np.float64))
+    else:
+        a, b = fit_affine(cal[:, 4], cal[:, 0])
     del cal
     ev, ev_info = load_year(args.input, manifest, 2019)
     ref, drct = ev[:, 0], ev[:, 4]
@@ -271,7 +278,8 @@ def main():
         writer.writeheader()
         writer.writerows({"method": method, **scores} for method, scores in results.items())
     report = {"original_run_id": manifest["original_run_id"],
-              "calibration": {**cal_info, "year": 2018, "slope": a, "intercept_w_m2": b},
+              "calibration": {**cal_info, "year": 2018, "correction": args.correction,
+                              "slope": a, "intercept_w_m2": b},
               "evaluation": {**ev_info, "year": 2019, "units": "W m^-2",
                              "results": results, "drct_improvement": improvement,
                              "out_of_axis_range": outside(ref, estimates)},

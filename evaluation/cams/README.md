@@ -47,6 +47,6 @@ python evaluation/cams/evaluate.py --config evaluation/cams/config.json --batche
 | `summary.json` | 匹配图块、有效像元、完整原生格子和散点样本数 |
 
 
-## DRCT 年度线性偏差订正
+## DRCT 年度偏差订正与论文 Figure 3
 
-使用 2018 年的原生 CAMS 格配对拟合订正参数，并在 2019 年的共同样本上评价。参见 [年度订正复现说明](bias_correction/README.md)。
+论文 Figure 3 使用 2018 年原生 CAMS 网格配对估计常数订正量，并用 2019 年的共同配对评价。指标和绘图的复现命令见 [年度订正说明](bias_correction/README.md)。

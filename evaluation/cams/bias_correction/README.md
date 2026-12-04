@@ -1,16 +1,18 @@
-# CAMS 原生网格的 DRCT 年度线性偏差订正
+# CAMS 原生网格的 DRCT 年度偏差订正
 
-在原 CAMS 0.1° 全测试集的共同有效格子—扫描窗口上，用 2018 年配对拟合普通最小二乘模型 G_corrected = a × G_DRCT + b。只把固定的 a、b 应用到 2019 年的 DRCT。FY-4A 和 Bicubic 沿用原结果。在同一批 2019 年配对上，用 CAMS 为参考计算 R²、RMSE、MAE、MBE。MBE 的方向为产品减 CAMS。评价使用全量，包括可能超出图示范围的有效值。
+论文 Figure 3 的常数订正量是 2018 年 CAMS 与原始 DRCT 的平均差（CAMS 减 DRCT）。用原 CAMS 0.1° 网格的 1,626,950 个共同配对计算订正量，四舍五入后为 +28.18 W m⁻²。将完整精度的订正量加到 2019 年的 DRCT GHI 上，FY-4A 和 Bicubic 使用原结果。在同一批 2,735,102 个 2019 年配对上计算各方法的 R²、RMSE、MAE 和 MBE。MBE 为产品减 CAMS，统计包括可能超出绘图范围的有效配对。
 
-## 从已保存的逐格数据复算
+## 从逐格归档复现论文 Figure 3
 
 使用 Python 3.11 或更高版本、NumPy、Matplotlib 和 Times New Roman。将下面的路径换成归档和新输出目录。如果系统未注册 Times New Roman，可通过 --font 指定字体文件。
 
 ~~~bash
-python evaluation/cams/bias_correction/run_bias_experiment.py --input /path/to/data_archive --out /path/to/new_results
+python evaluation/cams/bias_correction/run_bias_experiment.py --correction additive --input /path/to/data_archive --out outputs/cams_additive
 ~~~
 
-输入目录包含 recovery_manifest.json、native_daily_pairs/ 和 provenance/formal_cams_checks/。最后一项用于对照原日检查点的未订正指标。也可以用 --original-archive 指定旧 CAMS 运行目录。输出包括完整精度的年度指标、系数、两年样本量、四张共用抽样的 Figure 3、600 dpi PNG 和绘图输入。图使用共享的高斯核密度带宽和 viridis 归一化，随机种子为 60。
+输入目录包含 `recovery_manifest.json`、`native_daily_pairs/` 和 `provenance/formal_cams_checks/`。最后一项用于对照原日检查点的未订正指标，也可用 `--original-archive` 指定。输出包括完整精度的年度指标、订正系数、两年样本量、Figure 3 PDF、600 dpi PNG 和绘图配对。四个分图共用 120,000 个抽样配对、高斯核密度带宽和颜色归一化，随机种子为 60。
+
+`bias_experiment.json` 的 `calibration.correction` 记录订正方式。常数订正以 `slope = 1` 和 `intercept_w_m2` 表示。用 `--correction affine` 或省略此参数可复现早期的斜率加截距订正实验，输出应放在另一个目录。
 
 ## 恢复并检查配对归档
 
