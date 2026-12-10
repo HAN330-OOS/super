@@ -49,4 +49,4 @@ python evaluation/cams/evaluate.py --config evaluation/cams/config.json --batche
 
 ## DRCT 年度偏差订正与论文 Figure 3
 
-论文 Figure 3 使用 2018 年原生 CAMS 网格配对估计常数订正量，并用 2019 年的共同配对评价。指标和绘图的复现命令见 [年度订正说明](bias_correction/README.md)。
+论文 Figure 3 使用 2018 年原生 CAMS 网格配对估计常数订正量，并用 2019 年的共同配对评价。有完整逐日配对归档时，可复用本地数据。先核对 [年度订正报告](bias_correction/README.md)，再用 [Figure 3 绘图脚本](../../figures/draw_figure3_cams.py) 从 2019 年全量配对绘制误差概率密度。命令见 [绘图说明](../../figures/README.md)。

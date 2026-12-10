@@ -1,16 +1,19 @@
-# FY-4A / FY-3C 太阳辐照度超分辨率
+# FY-4A / FY-3C 跨卫星太阳辐照度超分辨率
 
-本项目用 DRCT-L 将 FY-4A 地表太阳辐照度产品的晴空指数（CSI）从 **4 km 重建到 1 km**，并用时空配对的 FY-3C 观测评价。模型读取单通道 `32 × 32` 图块，输出 `128 × 128` 图块。训练和预测均使用原始 CSI。评价在 CSI 空间计算图像重建指标，并通过对应的晴空全球水平辐照度（GHI）将结果转换回 W/m²。
+本仓库对应论文 *Cross-satellite super-resolution of irradiance retrievals from Fengyun-4A and Fengyun-3C*。研究以真实获取、时空配对的 FY-4A 和 FY-3C 辐照度产品构建训练样本，用 DRCT 将 FY-4A 的晴空指数（CSI）从 **4 km 重建到 1 km**。模型读取 `32 × 32` 图块并输出 `128 × 128` 图块，重建的 CSI 乘以对应的晴空全球水平辐照度（GHI），得到 W/m² 表示的重建辐照度。
 
-- [正式结果](#正式结果)
-- [数据来源与预处理](#数据来源与预处理)
-- [固定划分与数据格式](#固定划分与数据格式)
-- [训练和独立测试](#训练和独立测试)
-- [GHI 复算与校验](#ghi-复算与校验)
-- [论文绘图](#论文绘图)
-- [CAMS 格网验证](#cams-格网验证)
+论文用 **FY-3C 独立测试集**评价四倍重建效果，并用 **CAMS 辐射服务**作为外部参考，在其原生 0.1° 网格上分析误差分布及加性订正的效果。CAMS 专用于外部评价和订正，DRCT 的训练标签来自 FY-3C。
 
-## 正式结果
+## 复现入口
+
+| 任务 | 入口 |
+| --- | --- |
+| FY-4A/FY-3C 时空配对、REST2 晴空 GHI 和 CSI 样本 | [预处理说明](FY_SSI_processing/README.md) |
+| DRCT 训练、独立测试和 Table 1 | [训练和独立测试](#训练和独立测试)、[GHI 复算与校验](#ghi-复算与校验) |
+| CAMS 原生格网匹配、2018 年订正和 2019 年评价 | [CAMS 验证说明](evaluation/cams/README.md)、[年度订正说明](evaluation/cams/bias_correction/README.md) |
+| 论文图 1–3 | [绘图说明](figures/README.md) |
+
+## FY-3C 独立测试结果
 
 以下结果来自 2018 年 5 月至 2019 年 12 月样本库的固定清洗版独立测试集，共 **35,476 个图块**。粗体标出每项最佳值。MBE 按绝对值比较。
 
@@ -19,9 +22,18 @@
 | Bicubic | 20.014796 | 0.568643 | 0.670413 | 154.304341 | 117.707811 | 24.069970 |
 | EDSR | 25.420816 | 0.674701 | 0.890815 | 88.812736 | **57.075084** | 1.491762 |
 | SwinIR | 25.424788 | 0.680952 | 0.890279 | 89.030317 | 57.645776 | 1.580331 |
-| DRCT-L | **25.454710** | **0.682477** | **0.892074** | **88.299011** | 57.286309 | **1.095085** |
+| DRCT | **25.454710** | **0.682477** | **0.892074** | **88.299011** | 57.286309 | **1.095085** |
 
-仓库提供 DRCT-L 的训练与测试代码、Bicubic 的评价实现，以及 EDSR 和 SwinIR 的正式对照指标。完整精度与各方法的来源见 [指标 CSV](evaluation/formal_metrics.csv) 和 [评价说明](evaluation/README.md)。
+仓库提供 DRCT 的训练与测试代码、Bicubic 的评价实现，以及 EDSR 和 SwinIR 的评价脚本和正式对照指标。完整精度及各方法的来源见 [指标 CSV](evaluation/formal_metrics.csv) 和 [评价说明](evaluation/README.md)。实验归档中的 `DRCT-L` 是论文所用 DRCT 配置的名称。
+
+## CAMS 外部评价与加性订正
+
+将各产品的 GHI 聚合到 CAMS 格网太阳辐射产品（v4.6 rev2）的原生 0.1° 网格，并匹配到 CAMS 的 15 分钟时间窗。图 3 用全部 **2,735,102 个 2019 年共同有效格子–时间配对**绘制误差概率密度。横轴是待评价产品减去 CAMS 的 GHI，虚线标注平均偏差（MBE）。
+
+- **图 3(a)** 比较原始 FY-4A 和 DRCT。DRCT 的误差分布更集中，RMSE 和 MAE 分别下降 11.44% 和 23.07%，MBE 从 −6.07 变为 −25.66 W/m²。
+- **图 3(b)** 比较加性订正前后的 DRCT。根据 2018 年配对估计常数订正量，在 2019 年统一加上约 28.18 W/m²，MBE 变为 +2.52 W/m²。
+
+在已有本地逐日配对的情况下，可直接用 [定稿图 3 脚本](figures/draw_figure3_cams.py) 生成图件。输入数据格式、订正参数和评价的复现命令见 [CAMS 说明](evaluation/cams/README.md) 和 [年度订正说明](evaluation/cams/bias_correction/README.md)。
 
 ## 目录结构
 
@@ -33,7 +45,7 @@
 | [splits/](splits/) | 训练、验证和测试的固定样本索引 |
 | [evaluation/](evaluation/) | DRCT、Bicubic、EDSR 和 SwinIR 的 GHI 评价与指标汇总 |
 | [figures/](figures/) | 论文图 1–3 的定稿绘图脚本 |
-| [evaluation/cams/](evaluation/cams/) | 以 CAMS 太阳辐射格网为参考的全测试集 GHI 对比和散点图 |
+| [evaluation/cams/](evaluation/cams/) | CAMS 格网匹配、独立评价和跨年加性订正 |
 | [environment.yml](environment.yml) | FY 和 MERRA-2 预处理所用的 Python 环境 |
 
 ## 数据来源与预处理
@@ -112,14 +124,6 @@ python test_DRCT.py --opt exp/train_x4.json \
 从仓库根目录运行 `evaluation/export_test_predictions.py`，`--mode smoke` 检查前两个测试图块，`--mode full` 运行完整独立测试。该脚本需要支持 CUDA 的运行环境，以及正式权重、样本、晴空数组和行号映射。复算命令与各输入路径见 [evaluation/README.md](evaluation/README.md)。
 
 结果导出后，可用 `evaluation/verify_test_export.py --run-dir <运行目录>` 核对预测、数据顺序和来源校验值。
-
-## 论文绘图
-
-[figures/](figures/) 收录架构图排版、FY-3C 参考下的 GHI 密度散点图、共用分位数色标的 CSI 对比图，以及 CAMS 参考下的 GHI 误差概率密度图。各图所需的模板、正式实验输入和运行命令见 [绘图说明](figures/README.md)。
-
-## CAMS 格网验证
-
-CAMS 验证沿用正式测试集的 35,476 个卫星图块和 FY-4A 扫描窗口。将 CAMS v4.6 rev2 全天空 GHI 与 FY-4A、FY-3C、Bicubic、DRCT 在共同有效样本上对比。评价分别在 FY-3C 像元网格和 CAMS 原生 0.1° 网格上进行，输出 R²、RMSE、MAE、MBE 和沿用图 2 样式的散点图。输入、时间匹配和复现命令见 [CAMS 验证说明](evaluation/cams/README.md)。
 
 ## 许可证
 
