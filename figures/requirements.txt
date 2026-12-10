@@ -4,3 +4,4 @@ Pillow
 PyMuPDF
 pypdf
 reportlab
+pypdfium2

@@ -2,7 +2,7 @@
 
 论文 Figure 3 的常数订正量是 2018 年 CAMS 与原始 DRCT 的平均差（CAMS 减 DRCT）。用原 CAMS 0.1° 网格的 1,626,950 个共同配对计算订正量，四舍五入后为 +28.18 W m⁻²。将完整精度的订正量加到 2019 年的 DRCT GHI 上，FY-4A 和 Bicubic 使用原结果。在同一批 2,735,102 个 2019 年配对上计算各方法的 R²、RMSE、MAE 和 MBE。MBE 为产品减 CAMS，统计包括可能超出绘图范围的有效配对。
 
-## 从逐格归档复现论文 Figure 3
+## 从逐格归档复现订正参数和评价指标
 
 使用 Python 3.11 或更高版本、NumPy、Matplotlib 和 Times New Roman。将下面的路径换成归档和新输出目录。如果系统未注册 Times New Roman，可通过 --font 指定字体文件。
 
@@ -10,7 +10,7 @@
 python evaluation/cams/bias_correction/run_bias_experiment.py --correction additive --input /path/to/data_archive --out outputs/cams_additive
 ~~~
 
-输入目录包含 `recovery_manifest.json`、`native_daily_pairs/` 和 `provenance/formal_cams_checks/`。最后一项用于对照原日检查点的未订正指标，也可用 `--original-archive` 指定。输出包括完整精度的年度指标、订正系数、两年样本量、Figure 3 PDF、600 dpi PNG 和绘图配对。四个分图共用 120,000 个抽样配对、高斯核密度带宽和颜色归一化，随机种子为 60。
+输入目录包含 `recovery_manifest.json`、`native_daily_pairs/` 和 `provenance/formal_cams_checks/`。最后一项用于对照原日检查点的未订正指标，也可用 `--original-archive` 指定。输出包括完整精度的年度指标、订正系数、两年样本量和早期四面板散点图。该散点图共用 120,000 个抽样配对，随机种子为 60。论文定稿 Figure 3 使用全量配对绘制误差概率密度，入口见 [论文图 3 绘图说明](../../../figures/README.md#图-3--相对于-cams-的-ghi-误差概率密度)。
 
 `bias_experiment.json` 的 `calibration.correction` 记录订正方式。常数订正以 `slope = 1` 和 `intercept_w_m2` 表示。用 `--correction affine` 或省略此参数可复现早期的斜率加截距订正实验，输出应放在另一个目录。
 

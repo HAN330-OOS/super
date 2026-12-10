@@ -227,7 +227,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument(
         "--correction", choices=("affine", "additive"), default="affine",
-        help="Use additive for the manuscript's Figure 3 (default: affine).",
+        help="Use additive to reproduce the manuscript's correction and metrics (default: affine).",
     )
     parser.add_argument("--font", type=Path)
     parser.add_argument("--original-archive", type=Path)

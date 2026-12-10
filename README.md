@@ -115,7 +115,7 @@ python test_DRCT.py --opt exp/train_x4.json \
 
 ## 论文绘图
 
-[figures/](figures/) 收录架构图排版、横向 Viridis 密度散点图和共用分位数色标的 CSI 对比图。各图所需的模板和正式实验输入，以及可直接运行的命令见 [绘图说明](figures/README.md)。
+[figures/](figures/) 收录架构图排版、FY-3C 参考下的 GHI 密度散点图、共用分位数色标的 CSI 对比图，以及 CAMS 参考下的 GHI 误差概率密度图。各图所需的模板、正式实验输入和运行命令见 [绘图说明](figures/README.md)。
 
 ## CAMS 格网验证
 
