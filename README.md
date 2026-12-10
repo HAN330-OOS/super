@@ -1,30 +1,12 @@
 # FY-4A / FY-3C 跨卫星太阳辐照度超分辨率
 
-本仓库对应论文 *Cross-satellite super-resolution of irradiance retrievals from Fengyun-4A and Fengyun-3C*。研究以真实获取、时空配对的 FY-4A 和 FY-3C 辐照度产品构建训练样本，用 DRCT 将 FY-4A 的晴空指数（CSI）从 **4 km 重建到 1 km**。模型读取 `32 × 32` 图块并输出 `128 × 128` 图块，重建的 CSI 乘以对应的晴空全球水平辐照度（GHI），得到 W/m² 表示的重建辐照度。
+本仓库对应论文 *Cross-satellite super-resolution of irradiance retrievals from Fengyun-4A and Fengyun-3C*。地球静止卫星 FY-4A 能频繁提供地表太阳辐照度产品，极轨卫星 FY-3C 能提供更细的空间信息。本研究利用这两类观测的互补性，将 **FY-4A 辐照度从 4 km 重建到 1 km**，以更细的网格表征局地辐照度变化。
 
-论文用 **FY-3C 独立测试集**评价四倍重建效果，并用 **CAMS 辐射服务**作为外部参考，在其原生 0.1° 网格上分析误差分布及加性订正的效果。CAMS 专用于外部评价和订正，DRCT 的训练标签来自 FY-3C。
+训练样本来自两颗卫星各自反演的真实辐照度产品，经时间匹配和空间对齐后构成。重建在晴空指数（CSI）空间进行，再用同位置的晴空全球水平辐照度（GHI）恢复到 W/m²。论文用 **FY-3C 独立测试集**评价空间重建，用 **CAMS 辐射服务**评价外部一致性和加性订正的效果。
 
-## 复现入口
+## FY-3C 独立测试
 
-| 任务 | 入口 |
-| --- | --- |
-| FY-4A/FY-3C 时空配对、REST2 晴空 GHI 和 CSI 样本 | [预处理说明](FY_SSI_processing/README.md) |
-| DRCT 训练、独立测试和 Table 1 | [训练和独立测试](#训练和独立测试)、[GHI 复算与校验](#ghi-复算与校验) |
-| CAMS 原生格网匹配、2018 年订正和 2019 年评价 | [CAMS 验证说明](evaluation/cams/README.md)、[年度订正说明](evaluation/cams/bias_correction/README.md) |
-| 论文图 1–3 | [绘图说明](figures/README.md) |
-
-## FY-3C 独立测试结果
-
-以下结果来自 2018 年 5 月至 2019 年 12 月样本库的固定清洗版独立测试集，共 **35,476 个图块**。粗体标出每项最佳值。MBE 按绝对值比较。
-
-| 方法 | CSI PSNR（dB）↑ | CSI SSIM ↑ | GHI R² ↑ | GHI RMSE（W/m²）↓ | GHI MAE（W/m²）↓ | GHI MBE（W/m²） |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Bicubic | 20.014796 | 0.568643 | 0.670413 | 154.304341 | 117.707811 | 24.069970 |
-| EDSR | 25.420816 | 0.674701 | 0.890815 | 88.812736 | **57.075084** | 1.491762 |
-| SwinIR | 25.424788 | 0.680952 | 0.890279 | 89.030317 | 57.645776 | 1.580331 |
-| DRCT | **25.454710** | **0.682477** | **0.892074** | **88.299011** | 57.286309 | **1.095085** |
-
-仓库提供 DRCT 的训练与测试代码、Bicubic 的评价实现，以及 EDSR 和 SwinIR 的评价脚本和正式对照指标。完整精度及各方法的来源见 [指标 CSV](evaluation/formal_metrics.csv) 和 [评价说明](evaluation/README.md)。实验归档中的 `DRCT-L` 是论文所用 DRCT 配置的名称。
+以 FY-3C 为参考，在 **35,476 对独立测试图块**上，相对双三次插值，重建 GHI 的 RMSE 从 **154.30 降至 88.30 W/m²**，MAE 从 **117.71 降至 57.29 W/m²**。论文图 2 同时展示了 GHI 的一致性和晴空指数场的空间细节。论文 Table 1 的完整数值和模型对比复算命令见 [指标 CSV](evaluation/formal_metrics.csv) 和 [评价说明](evaluation/README.md)。
 
 ## CAMS 外部评价与加性订正
 
@@ -35,6 +17,15 @@
 
 在已有本地逐日配对的情况下，可直接用 [定稿图 3 脚本](figures/draw_figure3_cams.py) 生成图件。输入数据格式、订正参数和评价的复现命令见 [CAMS 说明](evaluation/cams/README.md) 和 [年度订正说明](evaluation/cams/bias_correction/README.md)。
 
+## 复现入口
+
+| 任务 | 入口 |
+| --- | --- |
+| FY-4A/FY-3C 时空配对、REST2 晴空 GHI 和 CSI 样本 | [预处理说明](FY_SSI_processing/README.md) |
+| 辐照度重建、独立测试和 Table 1 | [训练和独立测试](#训练和独立测试)、[GHI 复算与校验](#ghi-复算与校验) |
+| CAMS 原生格网匹配、2018 年订正和 2019 年评价 | [CAMS 验证说明](evaluation/cams/README.md)、[年度订正说明](evaluation/cams/bias_correction/README.md) |
+| 论文图 1–3 | [绘图说明](figures/README.md) |
+
 ## 目录结构
 
 | 路径 | 用途 |
@@ -43,7 +34,7 @@
 | [FY_SSI_processing/](FY_SSI_processing/) | FY-3C 时间估计、FY-4A 重采样、配对和图块生成 |
 | [MERRA2/](MERRA2/) | 气象数据获取与核验、REST2 晴空 GHI 计算 |
 | [splits/](splits/) | 训练、验证和测试的固定样本索引 |
-| [evaluation/](evaluation/) | DRCT、Bicubic、EDSR 和 SwinIR 的 GHI 评价与指标汇总 |
+| [evaluation/](evaluation/) | FY-3C 独立测试集的辐照度评价与指标汇总 |
 | [figures/](figures/) | 论文图 1–3 的定稿绘图脚本 |
 | [evaluation/cams/](evaluation/cams/) | CAMS 格网匹配、独立评价和跨年加性订正 |
 | [environment.yml](environment.yml) | FY 和 MERRA-2 预处理所用的 Python 环境 |
@@ -87,6 +78,8 @@
 四个数组的第一维为样本维，数据类型为 `float32`。正式样本、原始产品、完整预测、晴空 GHI 和权重独立归档。索引、正式权重和源代码的 SHA-256 记录在 [formal_run_reference.json](evaluation/formal_run_reference.json)。
 
 ## 训练和独立测试
+
+论文采用 DRCT 进行 CSI 重建，训练标签来自 FY-3C。实验归档中的 `DRCT-L` 是实际运行使用的配置名称。
 
 正式实验在阿里云 PAI-DSW 的 **4 张 PPU-ZW810E** 上训练。全局 batch 为 64，每设备 batch 为 16。模型从随机初始化开始，使用 L1 损失、Adam、初始学习率 `1e-4` 和 EMA。训练按验证集 L1 的收敛规则停止，正式评价使用归档的第 65 轮 EMA 权重。详细设置见 [train_x4.json](DRCT/exp/train_x4.json)。
 
